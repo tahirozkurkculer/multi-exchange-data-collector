@@ -1,0 +1,42 @@
+[
+  {
+    "symbol": "GTCUSDT",
+    "adjustedFundingRateCap": "0.02000000",
+    "adjustedFundingRateFloor": "-0.02000000",
+    "fundingIntervalHours": 4,
+    "disclaimer": false,
+    "updateTime": 1791950460152
+  },
+  {
+    "symbol": "LPTUSDT",
+    "adjustedFundingRateCap": "0.02000000",
+    "adjustedFundingRateFloor": "-0.02000000",
+    "fundingIntervalHours": 4,
+    "disclaimer": false,
+    "updateTime": 1752854309429
+  },
+  {
+    "symbol": "TRBUSDT",
+    "adjustedFundingRateCap": "0.02000000",
+    "adjustedFundingRateFloor": "-0.02000000",
+    "fundingIntervalHours": 4,
+    "disclaimer": false,
+    "updateTime": 1697703073725
+  },
+  {
+    "symbol": "ARKUSDT",
+    "adjustedFundingRateCap": "0.02000000",
+    "adjustedFundingRateFloor": "-0.02000000",
+    "fundingIntervalHours": 4,
+    "disclaimer": false,
+    "updateTime": 1797714301037
+  },
+  {
+    "symbol": "IMXUSDT",
+    "adjustedFundingRateCap": "0.02000000",
+    "adjustedFundingRateFloor": "-0.02000000",
+    "fundingIntervalHours": 4,
+    "disclaimer": false,
+    "updateTime": 1698143630481
+  }
+]

@@ -1,0 +1,11 @@
+data/
+reports/
+*.log
+*.log.*
+status.json
+*.lock
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env

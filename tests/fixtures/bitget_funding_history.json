@@ -1,0 +1,32 @@
+{
+  "code": "00000",
+  "msg": "success",
+  "requestTime": 1797868543187,
+  "data": [
+    {
+      "symbol": "BTCUSDT",
+      "fundingRate": "0.000047",
+      "fundingTime": "1797840000000"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingRate": "0.000007",
+      "fundingTime": "1797811200000"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingRate": "0.000011",
+      "fundingTime": "1797782400000"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingRate": "0.000065",
+      "fundingTime": "1797753600000"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "fundingRate": "0.0001",
+      "fundingTime": "1797724800000"
+    }
+  ]
+}

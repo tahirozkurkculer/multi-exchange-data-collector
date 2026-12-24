@@ -1,0 +1,508 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "result": {
+    "category": "linear",
+    "list": [
+      {
+        "symbol": "10000000AIDOGEUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "10000000AIDOGE",
+        "quoteCoin": "USDT",
+        "launchTime": "1709542899000",
+        "deliveryTime": "1745809200000",
+        "deliveryFeeRate": "",
+        "priceScale": "7",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "12.50",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.0000001",
+          "maxPrice": "1.9999998",
+          "tickSize": "0.0000001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "15000000",
+          "minOrderQty": "100",
+          "qtyStep": "100",
+          "postOnlyMaxOrderQty": "15000000",
+          "maxMktOrderQty": "3000000",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 480,
+        "settleCoin": "USDT",
+        "copyTrading": "none",
+        "upperFundingRate": "0.04",
+        "lowerFundingRate": "-0.04",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.5",
+          "priceLimitRatioY": "0.9"
+        },
+        "displayName": "10000000AIDOGEUSDT",
+        "symbolType": "",
+        "forbidUplWithdrawal": false,
+        "symbolId": 443,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": []
+      },
+      {
+        "symbol": "1000000CHEEMSUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "1000000CHEEMS",
+        "quoteCoin": "USDT",
+        "launchTime": "1732531212000",
+        "deliveryTime": "1779958800000",
+        "deliveryFeeRate": "",
+        "priceScale": "4",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "5.00",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.0001",
+          "maxPrice": "1999.9998",
+          "tickSize": "0.0001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "41000",
+          "minOrderQty": "1",
+          "qtyStep": "1",
+          "postOnlyMaxOrderQty": "41000",
+          "maxMktOrderQty": "8200",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 240,
+        "settleCoin": "USDT",
+        "copyTrading": "both",
+        "upperFundingRate": "0.05",
+        "lowerFundingRate": "-0.05",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.15",
+          "priceLimitRatioY": "0.3"
+        },
+        "displayName": "1000000CHEEMSUSDT",
+        "symbolType": "",
+        "forbidUplWithdrawal": false,
+        "symbolId": 672,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": [
+          "ST"
+        ]
+      },
+      {
+        "symbol": "1000000PEIPEIUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "1000000PEIPEI",
+        "quoteCoin": "USDT",
+        "launchTime": "1720088189000",
+        "deliveryTime": "1760706000000",
+        "deliveryFeeRate": "",
+        "priceScale": "5",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "12.50",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.00001",
+          "maxPrice": "199.99998",
+          "tickSize": "0.00001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "250000",
+          "minOrderQty": "1",
+          "qtyStep": "1",
+          "postOnlyMaxOrderQty": "250000",
+          "maxMktOrderQty": "50000",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 480,
+        "settleCoin": "USDT",
+        "copyTrading": "none",
+        "upperFundingRate": "0.04",
+        "lowerFundingRate": "-0.04",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.3",
+          "priceLimitRatioY": "0.6"
+        },
+        "displayName": "1000000PEIPEIUSDT",
+        "symbolType": "",
+        "forbidUplWithdrawal": false,
+        "symbolId": 550,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": []
+      },
+      {
+        "symbol": "1000000VINUUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "1000000VINU",
+        "quoteCoin": "USDT",
+        "launchTime": "1701155354000",
+        "deliveryTime": "1707213600000",
+        "deliveryFeeRate": "",
+        "priceScale": "6",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "25.00",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.000001",
+          "maxPrice": "1.999998",
+          "tickSize": "0.000001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "1000000",
+          "minOrderQty": "100",
+          "qtyStep": "100",
+          "postOnlyMaxOrderQty": "1000000",
+          "maxMktOrderQty": "0",
+          "minNotionalValue": ""
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 480,
+        "settleCoin": "USDT",
+        "copyTrading": "both",
+        "upperFundingRate": "0.03",
+        "lowerFundingRate": "-0.03",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.05",
+          "priceLimitRatioY": ""
+        },
+        "displayName": "1000000VINUUSDT",
+        "symbolType": "",
+        "forbidUplWithdrawal": false,
+        "symbolId": 399,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": []
+      },
+      {
+        "symbol": "10000COQUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "10000COQ",
+        "quoteCoin": "USDT",
+        "launchTime": "1710233332000",
+        "deliveryTime": "1759744800000",
+        "deliveryFeeRate": "",
+        "priceScale": "6",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "12.50",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.000001",
+          "maxPrice": "19.999998",
+          "tickSize": "0.000001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "2500000",
+          "minOrderQty": "10",
+          "qtyStep": "10",
+          "postOnlyMaxOrderQty": "2500000",
+          "maxMktOrderQty": "500000",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 480,
+        "settleCoin": "USDT",
+        "copyTrading": "none",
+        "upperFundingRate": "0.04",
+        "lowerFundingRate": "-0.04",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.5",
+          "priceLimitRatioY": "0.9"
+        },
+        "displayName": "10000COQUSDT",
+        "symbolType": "",
+        "forbidUplWithdrawal": false,
+        "symbolId": 448,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": []
+      },
+      {
+        "symbol": "10000ELONUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "10000ELON",
+        "quoteCoin": "USDT",
+        "launchTime": "1739179416000",
+        "deliveryTime": "1770368400000",
+        "deliveryFeeRate": "",
+        "priceScale": "7",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "5.00",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.0000001",
+          "maxPrice": "1.9999998",
+          "tickSize": "0.0000001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "10000000",
+          "minOrderQty": "100",
+          "qtyStep": "100",
+          "postOnlyMaxOrderQty": "10000000",
+          "maxMktOrderQty": "4700000",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 240,
+        "settleCoin": "USDT",
+        "copyTrading": "both",
+        "upperFundingRate": "0.05",
+        "lowerFundingRate": "-0.05",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.3",
+          "priceLimitRatioY": "0.6"
+        },
+        "displayName": "10000ELONUSDT",
+        "symbolType": "innovation",
+        "forbidUplWithdrawal": false,
+        "symbolId": 2207,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": [
+          "ST"
+        ]
+      },
+      {
+        "symbol": "10000LADYSUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "10000LADYS",
+        "quoteCoin": "USDT",
+        "launchTime": "1683802102000",
+        "deliveryTime": "1759741200000",
+        "deliveryFeeRate": "",
+        "priceScale": "7",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "20.00",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.0000001",
+          "maxPrice": "1.9999998",
+          "tickSize": "0.0000001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "67110000",
+          "minOrderQty": "100",
+          "qtyStep": "100",
+          "postOnlyMaxOrderQty": "67110000",
+          "maxMktOrderQty": "6720000",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 480,
+        "settleCoin": "USDT",
+        "copyTrading": "both",
+        "upperFundingRate": "0.025",
+        "lowerFundingRate": "-0.025",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.2",
+          "priceLimitRatioY": "0.4"
+        },
+        "displayName": "10000LADYSUSDT",
+        "symbolType": "",
+        "forbidUplWithdrawal": false,
+        "symbolId": 313,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": []
+      },
+      {
+        "symbol": "10000NFTUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "10000NFT",
+        "quoteCoin": "USDT",
+        "launchTime": "1643007175000",
+        "deliveryTime": "1726653600000",
+        "deliveryFeeRate": "",
+        "priceScale": "6",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "12.50",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.000001",
+          "maxPrice": "1.999998",
+          "tickSize": "0.000001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "6388000",
+          "minOrderQty": "10",
+          "qtyStep": "10",
+          "postOnlyMaxOrderQty": "6388000",
+          "maxMktOrderQty": "792000",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 480,
+        "settleCoin": "USDT",
+        "copyTrading": "none",
+        "upperFundingRate": "0.03",
+        "lowerFundingRate": "-0.03",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.05",
+          "priceLimitRatioY": ""
+        },
+        "displayName": "10000NFTUSDT",
+        "symbolType": "",
+        "forbidUplWithdrawal": false,
+        "symbolId": 155,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": []
+      },
+      {
+        "symbol": "10000QUBICUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "10000QUBIC",
+        "quoteCoin": "USDT",
+        "launchTime": "1735034038000",
+        "deliveryTime": "1778752800000",
+        "deliveryFeeRate": "",
+        "priceScale": "6",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "5.00",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.000001",
+          "maxPrice": "19.999998",
+          "tickSize": "0.000001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "780000",
+          "minOrderQty": "10",
+          "qtyStep": "10",
+          "postOnlyMaxOrderQty": "780000",
+          "maxMktOrderQty": "156000",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 480,
+        "settleCoin": "USDT",
+        "copyTrading": "both",
+        "upperFundingRate": "0.05",
+        "lowerFundingRate": "-0.05",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.5",
+          "priceLimitRatioY": "0.9"
+        },
+        "displayName": "10000QUBICUSDT",
+        "symbolType": "innovation",
+        "forbidUplWithdrawal": false,
+        "symbolId": 549,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": [
+          "ST"
+        ]
+      },
+      {
+        "symbol": "10000STARLUSDT",
+        "contractType": "LinearPerpetual",
+        "status": "Closed",
+        "baseCoin": "10000STARL",
+        "quoteCoin": "USDT",
+        "launchTime": "1697777803000",
+        "deliveryTime": "1722506400000",
+        "deliveryFeeRate": "",
+        "priceScale": "5",
+        "leverageFilter": {
+          "minLeverage": "1",
+          "maxLeverage": "16.67",
+          "leverageStep": "0.01"
+        },
+        "priceFilter": {
+          "minPrice": "0.00001",
+          "maxPrice": "19.99998",
+          "tickSize": "0.00001"
+        },
+        "lotSizeFilter": {
+          "maxOrderQty": "1969000",
+          "minOrderQty": "10",
+          "qtyStep": "10",
+          "postOnlyMaxOrderQty": "1969000",
+          "maxMktOrderQty": "197000",
+          "minNotionalValue": "5"
+        },
+        "unifiedMarginTrade": true,
+        "fundingInterval": 480,
+        "settleCoin": "USDT",
+        "copyTrading": "both",
+        "upperFundingRate": "0.0225",
+        "lowerFundingRate": "-0.0225",
+        "isPreListing": false,
+        "preListingInfo": null,
+        "riskParameters": {
+          "priceLimitRatioX": "0.05",
+          "priceLimitRatioY": ""
+        },
+        "displayName": "10000STARLUSDT",
+        "symbolType": "",
+        "forbidUplWithdrawal": false,
+        "symbolId": 376,
+        "fullName": "",
+        "marketRegion": "",
+        "underlyingTicker": "",
+        "tags": []
+      }
+    ],
+    "nextPageCursor": "first%3D10000000AIDOGEUSDT%26last%3D10000STARLUSDT"
+  },
+  "retExtInfo": {},
+  "time": 1797868540857
+}
