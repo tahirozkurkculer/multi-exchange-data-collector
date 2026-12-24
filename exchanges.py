@@ -21,9 +21,10 @@ BINANCE_PERP_DELIVERY_SENTINEL_MS = 4_000_000_000_000
 BYBIT_STATUSES = ("PreLaunch", "Trading", "Delivering", "Closed")
 
 
-# Bybit answers HTTP 200 with this code when its own service fails for a moment.
+# Bybit reports these with HTTP 200, so the HTTP client does not retry them.
+BYBIT_RATE_LIMIT = 10006
 BYBIT_SERVICE_ERROR = 10016
-BYBIT_RETRY_DELAYS_S = (1.0, 2.0, 4.0)
+BYBIT_RETRY_DELAYS_S = (2.0, 5.0, 10.0)
 
 
 class PartialHistoryError(RuntimeError):
@@ -32,6 +33,19 @@ class PartialHistoryError(RuntimeError):
     def __init__(self, message: str, rows: list[Any]) -> None:
         super().__init__(message)
         self.rows = rows
+
+
+def _get_bybit_page(client: HttpClient, url: str, params: dict[str, Any]) -> dict[str, Any]:
+    """Request one page, waiting and retrying while Bybit is overloaded or rate limiting."""
+    for delay in BYBIT_RETRY_DELAYS_S:
+        payload = client.get_json(url, params=params)
+        code = payload.get("retCode")
+        if code not in (BYBIT_RATE_LIMIT, BYBIT_SERVICE_ERROR):
+            return payload
+        time.sleep(delay)
+        if code == BYBIT_SERVICE_ERROR and "/kline" in url:
+            params["limit"] = min(params["limit"], 200)  # a smaller page is easier to answer
+    return client.get_json(url, params=params)
 
 
 def _parse_int(value: Any) -> int | None:
@@ -392,7 +406,7 @@ def fetch_bybit_funding_history(
         if end_time is not None:
             params["endTime"] = end_time
 
-        payload = client.get_json("https://api.bybit.com/v5/market/funding/history", params=params)
+        payload = _get_bybit_page(client, "https://api.bybit.com/v5/market/funding/history", params)
         if payload.get("retCode") != 0:
             raise RuntimeError(
                 f"Bybit funding history error for {symbol}: retCode={payload.get('retCode')} msg={payload.get('retMsg')}"
@@ -595,12 +609,7 @@ def fetch_bybit_candles_1h(
         if end_time is not None:
             params["end"] = end_time
 
-        for delay in (*BYBIT_RETRY_DELAYS_S, None):
-            payload = client.get_json("https://api.bybit.com/v5/market/kline", params=params)
-            if payload.get("retCode") != BYBIT_SERVICE_ERROR or delay is None:
-                break
-            time.sleep(delay)
-            params["limit"] = min(limit, 200)  # a smaller page is easier for the service to answer
+        payload = _get_bybit_page(client, "https://api.bybit.com/v5/market/kline", params)
         if payload.get("retCode") != 0:
             raise PartialHistoryError(
                 f"Bybit kline error for {symbol}: retCode={payload.get('retCode')} msg={payload.get('retMsg')} "

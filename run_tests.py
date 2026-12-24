@@ -393,17 +393,19 @@ class TestDelistDownload(unittest.TestCase):
     def test_service_error_is_retried_and_partial_history_is_kept(self) -> None:
         clock = {"now": self.CLOSE + 9 * HOUR}
         good = self._client(clock)
-        failures = {"left": 2}
+        failures = {"left": 0, "code": 0}
 
         def handler(url: str, params: dict[str, Any]) -> Any:
             if "kline" in url and "end" in params and failures["left"] > 0:  # the second page fails
                 failures["left"] -= 1
-                return {"retCode": 10016, "retMsg": "svc error: Get kline failed"}
+                return {"retCode": failures["code"], "retMsg": "simulated"}
             return good.get_json(url, params)
 
         client = FakeHttpClient(handler)
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(exchanges, "BYBIT_RETRY_DELAYS_S", (0, 0, 0)):
-            self.assertEqual(len(exchanges.fetch_bybit_candles_1h(client, "XUSDT")), 2500)
+            for code in (10006, 10016):  # rate limit, service error
+                failures.update(left=2, code=code)
+                self.assertEqual(len(exchanges.fetch_bybit_candles_1h(client, "XUSDT")), 2500)
 
             failures["left"] = 4  # more than the retries of one page
             path = os.path.join(tmp, "bybit.db")
