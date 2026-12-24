@@ -26,7 +26,7 @@ The sample was built from a database with 4,624 contracts and 586,075 funding re
 | Run started twice | The second run exits |
 | Same record received again | Ignored, so there are no duplicates |
 | Run interrupted | The next run continues from the last saved record of each symbol |
-| History download fails | Retried on later runs, up to 20 times |
+| History download fails | Received data is kept; retried on later runs, up to 20 times |
 
 ## Quick start
 
@@ -51,7 +51,7 @@ pip install -r requirements-dev.txt
 python run_tests.py
 ```
 
-The 13 tests run offline on saved API responses. They cover pagination, resuming, duplicates, change detection, delisted contracts, one exchange failing, the run lock and the numbers in the Excel report. One test also checks that the code contains no order endpoints or signed requests.
+The 14 tests run offline on saved API responses. They cover pagination, resuming, duplicates, change detection, delisted contracts, one exchange failing, the run lock and the numbers in the Excel report. One test also checks that the code contains no order endpoints or signed requests.
 
 ## Files
 

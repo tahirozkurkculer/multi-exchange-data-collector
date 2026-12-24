@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from typing import Any
+from unittest import mock
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FIXTURES_DIR = os.path.join(BASE_DIR, "tests", "fixtures")
@@ -388,6 +389,34 @@ class TestDelistDownload(unittest.TestCase):
             self.assertEqual(run("Closed"), (1, 2500, 1.0))
             run("Closed")
             self.assertEqual(client.calls, [])
+
+    def test_service_error_is_retried_and_partial_history_is_kept(self) -> None:
+        clock = {"now": self.CLOSE + 9 * HOUR}
+        good = self._client(clock)
+        failures = {"left": 2}
+
+        def handler(url: str, params: dict[str, Any]) -> Any:
+            if "kline" in url and "end" in params and failures["left"] > 0:  # the second page fails
+                failures["left"] -= 1
+                return {"retCode": 10016, "retMsg": "svc error: Get kline failed"}
+            return good.get_json(url, params)
+
+        client = FakeHttpClient(handler)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(exchanges, "BYBIT_RETRY_DELAYS_S", (0, 0, 0)):
+            self.assertEqual(len(exchanges.fetch_bybit_candles_1h(client, "XUSDT")), 2500)
+
+            failures["left"] = 4  # more than the retries of one page
+            path = os.path.join(tmp, "bybit.db")
+            with ExchangeDB(path) as db:
+                db.upsert_contracts("bybit", [self._contract("Closed", self.CLOSE)], clock["now"])
+            for expected in ((0, 1, 990), (1, 2, 2500)):
+                collect.run_rescue_stage(client, tmp, {}, clock["now"], exchanges=("bybit",))
+                with ExchangeDB(path) as db:
+                    done, attempts = db.conn.execute("SELECT done, attempts FROM rescue").fetchone()
+                    candles = db.conn.execute("SELECT COUNT(*) FROM candles_1h").fetchone()[0]
+                    funding = db.conn.execute("SELECT COUNT(*) FROM funding").fetchone()[0]
+                self.assertEqual((done, attempts, candles), expected)
+                self.assertGreater(funding, 0)
 
     def test_finished_downloads_of_older_versions_run_again_once(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

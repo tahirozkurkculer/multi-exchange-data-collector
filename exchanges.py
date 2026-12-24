@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from typing import Any
 
 from http_client import HttpClient
@@ -18,6 +19,19 @@ LOGGER = logging.getLogger("data_collector.exchanges")
 BINANCE_PERP_DELIVERY_SENTINEL_MS = 4_000_000_000_000
 
 BYBIT_STATUSES = ("PreLaunch", "Trading", "Delivering", "Closed")
+
+
+# Bybit answers HTTP 200 with this code when its own service fails for a moment.
+BYBIT_SERVICE_ERROR = 10016
+BYBIT_RETRY_DELAYS_S = (1.0, 2.0, 4.0)
+
+
+class PartialHistoryError(RuntimeError):
+    """A history download stopped early; `rows` holds everything received before that."""
+
+    def __init__(self, message: str, rows: list[Any]) -> None:
+        super().__init__(message)
+        self.rows = rows
 
 
 def _parse_int(value: Any) -> int | None:
@@ -581,10 +595,17 @@ def fetch_bybit_candles_1h(
         if end_time is not None:
             params["end"] = end_time
 
-        payload = client.get_json("https://api.bybit.com/v5/market/kline", params=params)
+        for delay in (*BYBIT_RETRY_DELAYS_S, None):
+            payload = client.get_json("https://api.bybit.com/v5/market/kline", params=params)
+            if payload.get("retCode") != BYBIT_SERVICE_ERROR or delay is None:
+                break
+            time.sleep(delay)
+            params["limit"] = min(limit, 200)  # a smaller page is easier for the service to answer
         if payload.get("retCode") != 0:
-            raise RuntimeError(
-                f"Bybit kline error for {symbol}: retCode={payload.get('retCode')} msg={payload.get('retMsg')}"
+            raise PartialHistoryError(
+                f"Bybit kline error for {symbol}: retCode={payload.get('retCode')} msg={payload.get('retMsg')} "
+                f"(end={end_time}, {len(rows)} candles received)",
+                rows,
             )
         items = (payload.get("result") or {}).get("list") or []
         if not items:

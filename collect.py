@@ -21,7 +21,7 @@ import sys
 import time
 from typing import Any
 
-from exchanges import CANDLE_FETCHERS, CONTRACT_FETCHERS, FUNDING_FETCHERS
+from exchanges import CANDLE_FETCHERS, CONTRACT_FETCHERS, FUNDING_FETCHERS, PartialHistoryError
 from http_client import HttpClient
 from storage import WAITING_NOTE, ExchangeDB
 
@@ -203,11 +203,18 @@ def run_rescue_stage(
                         resume = (row["note"] or "").startswith(WAITING_NOTE)
                         candle_since = db.get_last_candle_ts(sym) if resume else None
                         funding_since = db.get_last_funding_ts(sym) if resume else None
-                        candles = candle_fn(client, sym, since_ms=candle_since)
+                        partial: PartialHistoryError | None = None
+                        try:
+                            candles = candle_fn(client, sym, since_ms=candle_since)
+                        except PartialHistoryError as exc:
+                            # Keep what arrived and still save the funding history, then retry later.
+                            partial, candles = exc, exc.rows
                         c_ins = db.insert_candles_1h(candles)
                         funding = funding_fn(client, sym, since_ms=funding_since)
                         f_ins = db.insert_funding_rows(funding)
                         total_inserted += c_ins + f_ins
+                        if partial is not None:
+                            raise partial
                         counts = f"candles={len(candles)} (+{c_ins}), funding={len(funding)} (+{f_ins})"
                         if db.is_awaiting_close(exchange, sym, now_ms):
                             note = f"{WAITING_NOTE}: {counts}"
