@@ -23,7 +23,7 @@ from typing import Any
 
 from exchanges import CANDLE_FETCHERS, CONTRACT_FETCHERS, FUNDING_FETCHERS
 from http_client import HttpClient
-from storage import ExchangeDB
+from storage import WAITING_NOTE, ExchangeDB
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -168,12 +168,14 @@ def run_rescue_stage(
     client: HttpClient,
     data_dir: str,
     status: dict[str, Any],
+    now_ms: int,
     exchanges: tuple[str, ...] = RESCUE_EXCHANGES,
     max_attempts: int = MAX_RESCUE_ATTEMPTS,
 ) -> None:
     for exchange in exchanges:
         total_inserted = 0
         completed = 0
+        waiting = 0
         failed = 0
         last_err: str | None = None
         try:
@@ -197,12 +199,23 @@ def run_rescue_stage(
                     sym = row["symbol"]
                     attempts = int(row["attempts"]) + 1
                     try:
-                        candles = candle_fn(client, sym)
+                        # A contract that is still open was already downloaded once: only add what is new.
+                        resume = (row["note"] or "").startswith(WAITING_NOTE)
+                        candle_since = db.get_last_candle_ts(sym) if resume else None
+                        funding_since = db.get_last_funding_ts(sym) if resume else None
+                        candles = candle_fn(client, sym, since_ms=candle_since)
                         c_ins = db.insert_candles_1h(candles)
-                        funding = funding_fn(client, sym, since_ms=None)
+                        funding = funding_fn(client, sym, since_ms=funding_since)
                         f_ins = db.insert_funding_rows(funding)
                         total_inserted += c_ins + f_ins
-                        note = f"ok: candles={len(candles)} (+{c_ins}), funding={len(funding)} (+{f_ins})"
+                        counts = f"candles={len(candles)} (+{c_ins}), funding={len(funding)} (+{f_ins})"
+                        if db.is_awaiting_close(exchange, sym, now_ms):
+                            note = f"{WAITING_NOTE}: {counts}"
+                            db.update_rescue(exchange, sym, done=0, attempts=0, note=note)
+                            waiting += 1
+                            LOGGER.info("Rescue [%s/%s] saved so far, %s", exchange, sym, note)
+                            continue
+                        note = f"ok: {counts}"
                         db.update_rescue(exchange, sym, done=1, attempts=attempts, note=note)
                         completed += 1
                         LOGGER.info("Rescue [%s/%s] succeeded (attempt %d): %s", exchange, sym, attempts, note)
@@ -218,8 +231,8 @@ def run_rescue_stage(
                 exchange,
                 "rescue",
                 inserted_rows=total_inserted,
-                error=last_err if (failed > 0 and completed == 0) else None,
-                extra={"pending": len(pending), "completed": completed, "failed": failed},
+                error=last_err if (failed > 0 and completed == 0 and waiting == 0) else None,
+                extra={"pending": len(pending), "completed": completed, "waiting": waiting, "failed": failed},
             )
         except Exception as exc:
             LOGGER.exception("Rescue [%s] stage failed: %s", exchange, exc)
@@ -292,7 +305,7 @@ def run_collection(
     status["last_run_start"] = utc_now_iso()
 
     run_contracts_stage(http, data_dir, status, ts_ms)
-    run_rescue_stage(http, data_dir, status)
+    run_rescue_stage(http, data_dir, status, ts_ms)
     run_funding_stage(http, data_dir, status)
 
     elapsed = round(time.monotonic() - started_wall, 2)

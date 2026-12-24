@@ -327,6 +327,82 @@ class TestEndToEndOffline(unittest.TestCase):
                 sock1.close()
 
 
+HOUR = 3_600_000
+
+
+class TestDelistDownload(unittest.TestCase):
+    CLOSE = 1_800_000_000_000  # a full hour
+    LISTED = CLOSE - 2500 * HOUR
+
+    def _client(self, clock: dict[str, int]) -> FakeHttpClient:
+        """Bybit mock: a page covers `limit` hours back from `end`, whether or not they have candles."""
+
+        def handler(url: str, params: dict[str, Any]) -> Any:
+            if "funding/history" in url:
+                last = min(params.get("endTime", clock["now"]), clock["now"], self.CLOSE) // (8 * HOUR)
+                times = [n * 8 * HOUR for n in range(last, last - params["limit"], -1)]
+                items = [{"fundingRateTimestamp": str(t), "fundingRate": "0.0001"} for t in times if t >= self.LISTED]
+                return {"retCode": 0, "result": {"list": items}}
+            end = min(params.get("end", clock["now"]), clock["now"]) // HOUR * HOUR
+            times = [end - n * HOUR for n in range(params["limit"])]
+            items = []
+            for t in times:
+                if self.LISTED <= t < self.CLOSE:
+                    volume = min(clock["now"] - t, HOUR) / HOUR  # below 1 while the hour is running
+                    items.append([str(t), "1", "1", "1", "1", str(volume), "1"])
+            return {"retCode": 0, "result": {"list": items}}
+
+        return FakeHttpClient(handler)
+
+    def _contract(self, status: str, delist_time: int | None) -> dict[str, Any]:
+        return {"symbol": "XUSDT", "status": status, "contract_type": "perpetual", "list_time": self.LISTED,
+                "delist_time": delist_time, "funding_interval_h": 8.0, "raw_json": "{}"}
+
+    def test_closed_contract_gets_full_candle_history(self) -> None:
+        client = self._client({"now": self.CLOSE + 9 * HOUR})
+        rows = exchanges.fetch_bybit_candles_1h(client, "XUSDT")
+        self.assertEqual(sorted(r[1] for r in rows), list(range(self.LISTED, self.CLOSE, HOUR)))
+
+    def test_download_continues_until_contract_closes(self) -> None:
+        clock = {"now": self.CLOSE - 48 * HOUR + HOUR // 2}
+        client = self._client(clock)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bybit.db")
+
+            def run(status: str) -> tuple[int, int, int]:
+                with ExchangeDB(path) as db:
+                    db.upsert_contracts("bybit", [self._contract(status, self.CLOSE)], clock["now"])
+                client.calls.clear()
+                collect.run_rescue_stage(client, tmp, {}, clock["now"], exchanges=("bybit",))
+                with ExchangeDB(path) as db:
+                    done = db.conn.execute("SELECT done FROM rescue").fetchone()[0]
+                    count, volume = db.conn.execute("SELECT COUNT(*), MIN(volume) FROM candles_1h").fetchone()
+                return done, count, volume
+
+            self.assertEqual(run("Trading"), (0, 2453, 0.5))
+            clock["now"] += 6 * HOUR
+            self.assertEqual(run("Trading")[:2], (0, 2459))
+            self.assertEqual(len(client.calls), 2)  # only the newest page of candles and funding
+            clock["now"] = self.CLOSE + 2 * HOUR
+            # Every hour is stored and the half-finished candles were replaced.
+            self.assertEqual(run("Closed"), (1, 2500, 1.0))
+            run("Closed")
+            self.assertEqual(client.calls, [])
+
+    def test_finished_downloads_of_older_versions_run_again_once(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bybit.db")
+            with ExchangeDB(path) as db:
+                db.conn.execute("INSERT INTO rescue VALUES ('bybit', 'XUSDT', 1, 1, 2, 'ok')")
+                db.conn.execute("PRAGMA user_version = 0")
+                db.conn.commit()
+            with ExchangeDB(path) as db:
+                self.assertEqual(len(db.get_pending_rescues("bybit")), 1)
+                db.update_rescue("bybit", "XUSDT", done=1, attempts=1, note="ok")
+            with ExchangeDB(path) as db:
+                self.assertEqual(len(db.get_pending_rescues("bybit")), 0)
+
+
 class TestExcelReport(unittest.TestCase):
     NOW = 1_800_000_000_000
 

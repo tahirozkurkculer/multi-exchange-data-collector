@@ -12,7 +12,7 @@ Open the full example: [`sample_output/market_report.xlsx`](sample_output/market
 
 - **Collects** the contract lists of five exchanges, and funding rate history from OKX and Bitget
 - **Detects changes** between runs: new or removed contracts, status, delisting dates and funding intervals
-- **Saves data before it disappears:** when a contract on OKX, Bitget or Bybit is being delisted, its price and funding history is downloaded
+- **Saves data before it disappears:** when a contract on OKX, Bitget or Bybit is being delisted, its price and funding history is downloaded and kept up to date until it closes
 - **Reports** to Excel: summary with chart, changes, funding rates and all contracts
 
 The sample was built from a database with 4,624 contracts and 586,075 funding records.
@@ -51,7 +51,7 @@ pip install -r requirements-dev.txt
 python run_tests.py
 ```
 
-The 10 tests run offline on saved API responses. They cover pagination, resuming, duplicates, change detection, one exchange failing, the run lock and the numbers in the Excel report. One test also checks that the code contains no order endpoints or signed requests.
+The 13 tests run offline on saved API responses. They cover pagination, resuming, duplicates, change detection, delisted contracts, one exchange failing, the run lock and the numbers in the Excel report. One test also checks that the code contains no order endpoints or signed requests.
 
 ## Files
 

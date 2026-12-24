@@ -424,10 +424,14 @@ def fetch_bybit_funding_history(
 def fetch_okx_candles_1h(
     client: HttpClient,
     symbol: str,
+    since_ms: int | None = None,
     limit: int = 100,
     max_pages: int = 500,
 ) -> list[tuple[str, int, float, float, float, float, float, float | None]]:
-    """Fetch all available 1H candles from OKX for a symbol being rescued."""
+    """Fetch all available 1H candles from OKX for a symbol being rescued.
+
+    With `since_ms`, paging stops once that candle has been fetched again.
+    """
     rows: list[tuple[str, int, float, float, float, float, float, float | None]] = []
     seen_ts: set[int] = set()
     after: int | None = None
@@ -473,6 +477,8 @@ def fetch_okx_candles_1h(
 
         if len(data) < limit or min_ts is None or min_ts == after or new_in_page == 0:
             break
+        if since_ms is not None and min_ts <= since_ms:
+            break
         after = min_ts
 
     return rows
@@ -481,10 +487,14 @@ def fetch_okx_candles_1h(
 def fetch_bitget_candles_1h(
     client: HttpClient,
     symbol: str,
+    since_ms: int | None = None,
     limit: int = 200,
     max_pages: int = 500,
 ) -> list[tuple[str, int, float, float, float, float, float, float | None]]:
-    """Fetch all available 1H candles from Bitget v2 for a symbol being rescued."""
+    """Fetch all available 1H candles from Bitget v2 for a symbol being rescued.
+
+    With `since_ms`, paging stops once that candle has been fetched again.
+    """
     rows: list[tuple[str, int, float, float, float, float, float, float | None]] = []
     seen_ts: set[int] = set()
     end_time: int | None = None
@@ -536,6 +546,8 @@ def fetch_bitget_candles_1h(
 
         if len(data) < limit or min_ts is None or new_in_page == 0:
             break
+        if since_ms is not None and min_ts <= since_ms:
+            break
         next_end = min_ts - 1
         if end_time is not None and next_end >= end_time:
             break
@@ -547,10 +559,14 @@ def fetch_bitget_candles_1h(
 def fetch_bybit_candles_1h(
     client: HttpClient,
     symbol: str,
+    since_ms: int | None = None,
     limit: int = 1000,
     max_pages: int = 500,
 ) -> list[tuple[str, int, float, float, float, float, float, float | None]]:
-    """Fetch all available 1H candles from Bybit v5 for a symbol being rescued."""
+    """Fetch all available 1H candles from Bybit v5 for a symbol being rescued.
+
+    With `since_ms`, paging stops once that candle has been fetched again.
+    """
     rows: list[tuple[str, int, float, float, float, float, float, float | None]] = []
     seen_ts: set[int] = set()
     end_time: int | None = None
@@ -600,7 +616,11 @@ def fetch_bybit_candles_1h(
             )
             new_in_page += 1
 
-        if len(items) < limit or min_ts is None or new_in_page == 0:
+        # A short page is not the end of the history: Bybit counts `limit` hours back
+        # from `end`, so hours after a contract closed leave the first page short.
+        if min_ts is None or new_in_page == 0:
+            break
+        if since_ms is not None and min_ts <= since_ms:
             break
         next_end = min_ts - 1
         if end_time is not None and next_end >= end_time:

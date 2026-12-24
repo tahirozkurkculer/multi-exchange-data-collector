@@ -9,6 +9,12 @@ from typing import Any, Iterable
 RESCUE_EXCHANGES = frozenset({"okx", "bitget", "bybit"})
 DELIST_WINDOW_MS = 14 * 86400 * 1000
 RECENT_DELIST_GRACE_MS = 24 * 3600 * 1000
+# Wait this long after the delisting time so the last candle and funding record are final.
+CLOSE_SETTLE_MS = 3600 * 1000
+CLOSED_STATUSES = ("closed", "off", "offline", "disappeared")
+# Note prefix of downloads that are complete so far but whose contract is still open.
+WAITING_NOTE = "waiting for close"
+SCHEMA_VERSION = 1
 
 # Status substrings that indicate a contract is delisting, settling, closed, or offline.
 DELIST_STATUS_KEYWORDS = (
@@ -126,7 +132,15 @@ class ExchangeDB:
         self.conn.execute("PRAGMA synchronous=NORMAL;")
         self.conn.execute("PRAGMA busy_timeout=15000;")
         self.conn.executescript(SCHEMA_SQL)
+        self._migrate()
         self.conn.commit()
+
+    def _migrate(self) -> None:
+        """Queue finished downloads again once: older versions could store them incomplete."""
+        if self.conn.execute("PRAGMA user_version").fetchone()[0] >= SCHEMA_VERSION:
+            return
+        self.conn.execute("UPDATE rescue SET done = 0, attempts = 0, note = 'requeued after upgrade' WHERE done = 1")
+        self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def close(self) -> None:
         self.conn.close()
@@ -334,6 +348,25 @@ class ExchangeDB:
         ).fetchone()
         return int(row["max_ts"]) if row and row["max_ts"] is not None else None
 
+    def get_last_candle_ts(self, symbol: str) -> int | None:
+        return self.conn.execute(
+            "SELECT MAX(ts_ms) FROM candles_1h WHERE symbol = ?", (symbol,)
+        ).fetchone()[0]
+
+    def is_awaiting_close(self, exchange: str, symbol: str, now_ms: int) -> bool:
+        """True while a delisting contract can still produce new candles or funding records."""
+        row = self.conn.execute(
+            "SELECT status, delist_time FROM contracts WHERE exchange = ? AND symbol = ?",
+            (exchange, symbol),
+        ).fetchone()
+        if row is None:
+            return False
+        if row["delist_time"] is not None and row["delist_time"] <= now_ms:
+            return now_ms < row["delist_time"] + CLOSE_SETTLE_MS
+        if (row["status"] or "").strip().lower() in CLOSED_STATUSES:
+            return False
+        return row["delist_time"] is not None or is_delist_like_status(row["status"])
+
     def insert_funding_rows(self, rows: Iterable[tuple[str, int, float]]) -> int:
         row_list = list(rows)
         if not row_list:
@@ -350,20 +383,29 @@ class ExchangeDB:
         self,
         rows: Iterable[tuple[str, int, float, float, float, float, float, float | None]],
     ) -> int:
+        """Store candles and return how many are new.
+
+        Existing candles are updated, because the newest one may have been saved mid-hour.
+        """
         row_list = list(rows)
         if not row_list:
             return 0
-        before = self.conn.total_changes
+        count_sql = "SELECT COUNT(*) FROM candles_1h"
+        before = self.conn.execute(count_sql).fetchone()[0]
         self.conn.executemany(
             """
-            INSERT OR IGNORE INTO candles_1h
+            INSERT INTO candles_1h
                 (symbol, ts_ms, open, high, low, close, volume, quote_volume)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (symbol, ts_ms) DO UPDATE SET
+                open = excluded.open, high = excluded.high, low = excluded.low,
+                close = excluded.close, volume = excluded.volume,
+                quote_volume = excluded.quote_volume
             """,
             row_list,
         )
         self.conn.commit()
-        return self.conn.total_changes - before
+        return self.conn.execute(count_sql).fetchone()[0] - before
 
     def get_pending_rescues(self, exchange: str, max_attempts: int = 20) -> list[sqlite3.Row]:
         return self.conn.execute(
