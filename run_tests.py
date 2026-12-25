@@ -359,6 +359,23 @@ class TestDelistDownload(unittest.TestCase):
         return {"symbol": "XUSDT", "status": status, "contract_type": "perpetual", "list_time": self.LISTED,
                 "delist_time": delist_time, "funding_interval_h": 8.0, "raw_json": "{}"}
 
+    def test_short_candle_page_does_not_end_okx_or_bitget_history(self) -> None:
+        """A page may skip hours after the close, so the first one can be short."""
+        hour, close = 3_600_000, 500_000 * 3_600_000
+
+        def handler(url: str, params: dict[str, Any]) -> dict[str, Any]:
+            newest = close + 10 * hour
+            if "okx" in url:
+                newest = params.get("after", newest + hour) - hour
+            elif "endTime" in params:
+                newest = params["endTime"] // hour * hour
+            hours = [newest - i * hour for i in range(params["limit"])]
+            data = [[str(ts)] + ["1"] * 7 for ts in hours if close - 700 * hour < ts <= close]
+            return {"code": "0" if "okx" in url else "00000", "data": data}
+
+        for fetcher in (exchanges.fetch_okx_candles_1h, exchanges.fetch_bitget_candles_1h):
+            self.assertEqual(len(fetcher(FakeHttpClient(handler), "X")), 700, fetcher.__name__)
+
     def test_closed_contract_gets_full_candle_history(self) -> None:
         client = self._client({"now": self.CLOSE + 9 * HOUR})
         rows = exchanges.fetch_bybit_candles_1h(client, "XUSDT")

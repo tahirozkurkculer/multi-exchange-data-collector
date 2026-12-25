@@ -503,7 +503,8 @@ def fetch_okx_candles_1h(
             )
             new_in_page += 1
 
-        if len(data) < limit or min_ts is None or min_ts == after or new_in_page == 0:
+        # A short page is not always the end of the history, so stop only when nothing new arrives.
+        if min_ts is None or min_ts == after or new_in_page == 0:
             break
         if since_ms is not None and min_ts <= since_ms:
             break
@@ -572,7 +573,8 @@ def fetch_bitget_candles_1h(
             )
             new_in_page += 1
 
-        if len(data) < limit or min_ts is None or new_in_page == 0:
+        # A short page is not always the end of the history, so stop only when nothing new arrives.
+        if min_ts is None or new_in_page == 0:
             break
         if since_ms is not None and min_ts <= since_ms:
             break

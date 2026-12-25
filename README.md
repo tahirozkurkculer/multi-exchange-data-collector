@@ -51,7 +51,7 @@ pip install -r requirements-dev.txt
 python run_tests.py
 ```
 
-The 14 tests run offline on saved API responses. They cover pagination, resuming, duplicates, change detection, delisted contracts, one exchange failing, the run lock and the numbers in the Excel report. One test also checks that the code contains no order endpoints or signed requests.
+The 15 tests run offline on saved API responses. They cover pagination, resuming, duplicates, change detection, delisted contracts, one exchange failing, the run lock and the numbers in the Excel report. One test also checks that the code contains no order endpoints or signed requests.
 
 ## Files
 
